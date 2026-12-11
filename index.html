@@ -61,8 +61,8 @@ button.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
     <label>Lebar roll (mm)<input id="rw" type="number" inputmode="decimal" value="455"></label>
     <label>Panjang roll (m)<input id="rl" type="number" inputmode="decimal" value="5000"></label>
     <label>Tambah waste (%)<input id="waste" type="number" inputmode="decimal" value="0"></label>
-    <label>Arah potong
-      <select id="dir"><option value="a">Lebar bobin = lebar potong</option><option value="b">Lebar bobin = panjang potong</option></select>
+    <label>Lebar bobin
+      <select id="dir"><option value="a">Bobin 54 mm</option><option value="b">Bobin 108 mm</option></select>
     </label>
   </div>
 </section>
@@ -81,11 +81,10 @@ button.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 <div class="bar"><button id="save">Simpan hitungan</button><button class="alt" id="copy">Salin hasil</button></div>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
-// ===== ISI DI SINI JIKA PAKAI SUPABASE (kosongkan = simpan di HP saja) =====
-const SUPABASE_URL = "https://msdxdyvfcugtuoixdfme.supabase.co";      // contoh: https://xxxx.supabase.co
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zZHhkeXZmY3VndHVvaXhkZm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzYzNzgsImV4cCI6MjExMjU1MjM3OH0.5KZ6iCdJrLRkiBWIlTxAx7SLIr8-J-WhkP4nnsREvNM";      // anon public key
-// ============================================================================
+const SUPABASE_URL = (window.APP_CONFIG||{}).supabaseUrl||"";
+const SUPABASE_KEY = (window.APP_CONFIG||{}).supabaseKey||"";
 const $ = id => document.getElementById(id);
 const nf = n => new Intl.NumberFormat("id-ID", {maximumFractionDigits: 2}).format(n);
 const useDb = !!(SUPABASE_URL && SUPABASE_KEY);
@@ -114,7 +113,10 @@ function calc(i){
     bundleRoll: Math.floor(sheetsRoll/i.leaves), eff: (i.rw-trim)/i.rw*100};
 }
 function render(){
-  const i = readInput(), r = calc(i); cur = r && !r.err ? {i, r} : null;
+  const i = readInput();
+  $("dir").options[0].text = "Bobin "+nf(i.cw||0)+" mm";
+  $("dir").options[1].text = "Bobin "+nf(i.cl||0)+" mm";
+  const r = calc(i); cur = r && !r.err ? {i, r} : null;
   const dl = $("dl"), nt = $("nt");
   if(!r || r.err){
     $("rRoll").textContent = $("rBob").textContent = "–"; dl.innerHTML = "";
